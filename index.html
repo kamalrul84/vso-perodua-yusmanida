@@ -40,6 +40,7 @@ header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius
 .bar button{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 6px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--ink)}
 .bar button.p{background:var(--red);border-color:var(--red);color:#fff;flex:1.3}
 .bar button.wa{background:#25D366;border-color:#25D366;color:#fff}
+@media(max-width:520px){.bar{display:grid;grid-template-columns:1fr 1fr}body{padding-bottom:142px}.toast{bottom:154px!important}header h1{font-size:15px}}
 .stage{background:#D8DADE;border-radius:12px;padding:10px;overflow:hidden}
 .stagebox{position:relative;margin:0 auto;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none}
@@ -78,14 +79,15 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
-<header><h1>Vehicle Sales Order</h1><button id="bList">Senarai</button><button id="bNew">Baru</button></header>
+<header><h1>Vehicle Sales Order</h1><button id="bList">Senarai</button><button id="bNew">Kosongkan</button></header>
 <div class="wrap" data-v="form" id="wrap">
  <div class="tabs"><button data-t="form">Isi</button><button data-t="prev">Pratonton</button></div>
  <div class="pane-form" id="form"></div>
  <div class="pane-prev"><div class="stage"><div class="stagebox" id="sbox"><div class="page" id="page"><div class="sheet" id="sheet"></div></div></div></div></div>
 </div>
 <div class="bar">
- <button class="p" id="bPrint">Cetak / PDF</button>
+ <button class="p" id="bDown">Download PDF</button>
+ <button id="bPrint">Cetak</button>
  <button class="wa" id="bShare">WhatsApp</button>
  <button id="bSave">Simpan</button>
 </div>
@@ -266,7 +268,13 @@ async function makePdf(){
   return pdf.output('blob');
  }finally{host.remove()}
 }
-const fname=()=>'SALES ORDER '+(V.cname||'').replace(/[^\w ]+/g,'').trim().toUpperCase().slice(0,30)+'.pdf';
+const fname=()=>('SALES ORDER '+(V.cname||'').replace(/[^\w ]+/g,'').toUpperCase().slice(0,30)).trim()+'.pdf';
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+async function download(){
+ const btn=$('#bDown');if(btn.disabled)return;btn.disabled=true;toast('Menyediakan PDF…');
+ try{saveBlob(await makePdf(),fname());toast('PDF dimuat turun')}catch(e){toast('Gagal jana PDF (perlu internet)')}
+ btn.disabled=false;
+}
 async function share(){
  toast('Menyediakan PDF…');
  let blob;try{blob=await makePdf()}catch(e){toast('Gagal jana PDF (perlu internet)');return}
@@ -298,9 +306,10 @@ $('#dl').addEventListener('click',e=>{
 });
 $('#dClose').onclick=()=>$('#dlg').close();
 $('#bList').onclick=showList;
-$('#bNew').onclick=()=>{if(confirm('Kosongkan borang dan mulakan order baru?\n(Order yang belum disimpan akan hilang)')){fresh();update();scrollTo(0,0)}};
+$('#bNew').onclick=()=>{if(confirm('Kosongkan borang dan mulakan order baru?\n(Order yang belum disimpan akan hilang)')){fresh();update();scrollTo(0,0);toast('Borang dikosongkan')}};
 $('#bSave').onclick=save;
 $('#bShare').onclick=share;
+$('#bDown').onclick=download;
 $('#bPrint').onclick=()=>{ $('#page').style.transform='';window.print();setTimeout(fit,300)};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#wrap').dataset.v=b.dataset.t;setTimeout(fit,0);scrollTo(0,0)});
 window.addEventListener('resize',fit);
