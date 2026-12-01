@@ -95,18 +95,18 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 <dialog id="dlg"><div class="dh"><span>Order tersimpan</span><button id="dClose" style="border:0;background:none;font-size:18px">✕</button></div><div class="dl" id="dl"></div></dialog>
 <script>
 const $=s=>document.querySelector(s);
-const DEF={sa:'KAMAL',satel:'012-434 8978',deliv:'A.S.A.P',rate:'6'};
+const DEF={sa:'KAMAL',satel:'012-434 8978',deliv:'A.S.A.P'};
 /* form sections: [title, [id,label,type,span]] */
 const SEC=[
 ['Pelanggan',[['cname','Nama pelanggan','t',1],['addr1','Alamat 1','t',1],['addr2','Alamat 2','t',1],['addr3','Alamat 3','t',1],['addr4','Poskod / bandar','t',1],['nric','No. NRIC','t'],['tel1','Tel','t'],['tel2','Tel (2)','t'],['telg','Tel (G)','t'],['off','Office','t'],['date','Tarikh','d'],['sa','Sales advisor','t'],['satel','Tel sales advisor','t']]],
 ['Butiran kenderaan',[['model','Model','t'],['desc','Description','t'],['engine','Engine no','t'],['cc','Engine C.C','t'],['chassis','Chassis no','t'],['stype','Sales type','t'],['colour','Colour','t'],['term','Term','t'],['deliv','Approximate delivery date','t',1]]],
 ['Struktur harga (RM)',[['net','Govt approved net selling price','n',1],['std','Govt approved standard accessories','n',1],['insp','Inspection fee','n'],['admin','Admin handling','n'],['plate','Number plate','n'],['metal','Metallic paint','n'],['opt','Optional accessories package gear up','n',1]]],
-['Lain-lain',[['misc','Miscellaneous (RM)','n'],['less','Less / diskaun (RM)','n'],['rate','GST / cukai (%)','n'],['sst','Cukai barang & perkhidmatan','n'],['road','Road tax','n'],['regfee','Registration fees','n'],['hp','HP ownership','n'],['remark','*Remark','a',1],['ins','Insuran premium','n']]],
+['Lain-lain',[['misc','Miscellaneous (RM)','n'],['less','Less / diskaun (RM)','n'],['sst','Cukai barang & perkhidmatan','n'],['road','Road tax','n'],['regfee','Registration fees','n'],['hp','HP ownership','n'],['remark','*Remark','a',1],['ins','Insuran premium','n']]],
 ['Finance',[['fyear','Made year','t'],['famt','Amount financed','n'],['fper','Finance period','t']]],
 ['Bayaran',[['tradein','Trade-in price','n'],['hpset','HP settlement','n']]],
 ['Jumlah (auto, boleh ditulis ganti)',null]
 ];
-const CALC=[['g23','Sub total'],['g36','Sub total (miscellaneous)'],['h39','Sub total tanpa GST'],['gst','GST'],['g42','Sub total dengan GST'],['g47','Total price with GST'],['g49','Purchase price'],['g52','Outstanding sum'],['g55','Total outstanding']];
+const CALC=[['g23','Sub total'],['g36','Sub total (miscellaneous)'],['h39','Sub total tanpa GST'],['g42','Sub total dengan GST'],['g47','Total price with GST'],['g49','Purchase price'],['g52','Outstanding sum'],['g55','Total outstanding']];
 const ACC=[1,2,3,4,5];
 const N=v=>{const x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(x)?0:x};
 const R2=x=>Math.round((x+Number.EPSILON)*100)/100;
@@ -116,8 +116,7 @@ function calc(V){
  const pre=eff('g23',o,V)+N(V.insp)+N(V.admin)+N(V.plate)+N(V.metal)+N(V.opt);
  o.g36=N(V.misc);
  o.h39=pre+eff('g36',o,V)-N(V.less);
- o.gst=R2(eff('h39',o,V)*N(V.rate)/100);
- o.g42=eff('h39',o,V)+eff('gst',o,V)+N(V.sst);
+ o.g42=eff('h39',o,V)+N(V.sst);
  o.g47=eff('g42',o,V)+N(V.road)+N(V.regfee)+N(V.hp)+N(V.ins);
  o.g49=eff('g47',o,V);
  o.g52=eff('g49',o,V);
@@ -230,7 +229,7 @@ function paper(){
  h+=T('s10',39,1,39,6,'SUB TOTAL WITHOUT GOOD SERVICE TAX');h+=T('s11 r',39,7,39,8,A('h39'));
  h+=T('s14 l',39,10,40,13,'*REMARK');
  h+=cell('c s11 top',41,10,45,13,'<span style="white-space:pre-wrap">'+X(V.remark)+'</span>');
- h+=T('s10 b',40,1,40,3,'GOOD SERVIS TAX (GST)');h+=T('s11 l',40,4,40,4,X(String(N(V.rate)))+'%');h+=T('s11 r b',40,7,40,8,A('gst'));
+ 
  const t2=[[41,'CUKAI BARANG & PERKHIDMATAN',ms('sst'),0,11],[42,'SUB TOTAL WITH GST',A('g42'),0,11],[43,'ROAD TAX',ms('road'),1,11],[44,'REGISTRATION FEES',ms('regfee'),1,11],[45,'HP OWNERSHIP',ms('hp'),1,11],[46,'INSUREN PREMIUM',ms('ins'),1,11],[47,'TOTAL PRICE WITH GST',A('g47'),0,11],[49,'PURCHASE PRICE',A('g49'),1,14]];
  for(const [r,l,v,b,sz] of t2){h+=T((sz===14?'s14 ':'s10 ')+(b?'b':''),r,1,r,6,l);h+=T('r '+(b?'b ':'')+(sz===14?'s14':'s11'),r,7,r,8,v)}
  h+=T('s10',51,1,51,6,'LESS PAYMENT ');
